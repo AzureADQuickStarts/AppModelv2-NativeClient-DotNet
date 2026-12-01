@@ -126,6 +126,14 @@ Open the project in your IDE (like Visual Studio) to configure the code.
 1. Find the `ClientId` property and replace the existing value with the application ID (clientId) of the `TodoListService (appmodelv2-nativeclient-dotnet)` application copied from the Azure portal.
 1. Find the `Audience` property, and replace the ClientId as well.
 
+##### Protect configuration on IIS
+
+`TodoListService\Web.config` blocks HTTP access to `appsettings.json` without affecting filesystem reads or unrelated JSON. Publish this rule with the API, preserve existing rules, and ensure IIS Request Filtering is installed and permitted by the host.
+
+Verify the deployed rule: an anonymous request to `/appsettings.json` must return 404.8 (confirm substatus 8 in IIS logs), while startup and authenticated API calls still work.
+
+Keep client secrets out of root JSON; this sample contains identifiers, not credentials. Remove stale or renamed configuration copies from the web root, since the rule only protects the exact filename. If previously deployed credentials may have been exposed, replace them through a protected server-side provider, verify the replacement works, and revoke the old credentials.
+
 #### Register the client app (TodoListClient (appmodelv2-nativeclient-dotnet))
 
 1. Navigate to the Microsoft identity platform for developers [App registrations](https://go.microsoft.com/fwlink/?linkid=2083908) page.
